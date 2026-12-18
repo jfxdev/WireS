@@ -27,7 +27,10 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     -o /out/wireops-mcp ./mcp/main.go
 
 FROM alpine:3.24
-RUN apk add --no-cache ca-certificates tzdata \
+# The alpine:3.24 image lags behind the 3.24 package repository; upgrade so
+# security fixes published since it was built (busybox, OpenSSL, ...) ship.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates tzdata \
     && addgroup -g 1000 appgroup \
     && adduser -u 1000 -G appgroup -s /bin/sh -D appuser
 

@@ -304,6 +304,29 @@ changes in a minor release.
   (critical: a network-exposed Vite dev server allowed remote code execution
   in 8.3.0–8.3.6). Vite runs only at build and dev time and is not part of
   the shipped SPA.
+- Scan the server, worker and MCP images with Trivy in CI. Each CI workflow
+  hands the image it already builds to a new `trivy-image` job, so nothing is
+  built twice; a new `Security` workflow scans the repository itself
+  (`go.mod`, `frontend/package-lock.json`, committed secrets and Dockerfile
+  misconfigurations). Results go to GitHub code scanning, and a job fails on
+  a CRITICAL or HIGH finding: a vulnerability only when a fix is available, a
+  secret or misconfiguration always.
+- Accept 18 HIGH findings in the image gates until 2027-01-31, through a new
+  `.trivyignore.yaml`. All come from the `docker-buildx` v0.39.1 and
+  `docker-compose` v5.8.1 plugins the server and worker images copy from
+  `docker:29-cli`, which are the latest upstream releases and still built
+  with Go 1.27.4 and older `golang.org/x/net` / `moby/go-archive`
+  (CVE-2026-17106, CVE-2026-78661, CVE-2026-97044, CVE-2026-97047,
+  CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053). Each entry
+  is scoped to one plugin binary and one package version; the same advisory
+  anywhere else still fails the gate, and code scanning keeps reporting them.
+- Add `actions/dependency-review-action` to pull requests: a PR that adds or
+  updates a dependency with a high or critical advisory fails.
+- Drop Snyk: the README badge is replaced by the `Security` workflow's.
+- Run `apk upgrade` in the server, worker, and MCP runtime images. The
+  `alpine:3.24` base image still shipped busybox 1.37.0-r31 and OpenSSL
+  3.5.9-r0, behind fixes the 3.24 repository already carries (CVE-2026-124747,
+  CVE-2026-140044, CVE-2026-38754, CVE-2026-107494, CVE-2026-124709).
 
 ### Changed
 
