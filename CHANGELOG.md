@@ -311,6 +311,15 @@ changes in a minor release.
   misconfigurations). Results go to GitHub code scanning, and a job fails on
   a CRITICAL or HIGH finding: a vulnerability only when a fix is available, a
   secret or misconfiguration always.
+- Accept 18 HIGH findings in the image gates until 2027-01-31, through a new
+  `.trivyignore.yaml`. All come from the `docker-buildx` v0.39.1 and
+  `docker-compose` v5.8.1 plugins the server and worker images copy from
+  `docker:29-cli`, which are the latest upstream releases and still built
+  with Go 1.27.4 and older `golang.org/x/net` / `moby/go-archive`
+  (CVE-2026-17106, CVE-2026-78661, CVE-2026-97044, CVE-2026-97047,
+  CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053). Each entry
+  is scoped to one plugin binary and one package version; the same advisory
+  anywhere else still fails the gate, and code scanning keeps reporting them.
 - Add `actions/dependency-review-action` to pull requests: a PR that adds or
   updates a dependency with a high or critical advisory fails.
 - Drop Snyk: the README badge is replaced by the `Security` workflow's.

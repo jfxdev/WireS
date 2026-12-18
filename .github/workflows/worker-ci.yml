@@ -119,6 +119,9 @@ jobs:
           sarif_file: trivy-worker-image.sarif
           category: trivy-image-worker
 
+      # .trivyignore.yaml holds owner-approved, time-boxed exceptions, each
+      # scoped to one package in one file. It applies to this gate only: the
+      # SARIF above keeps reporting them, so code scanning still tracks them.
       - name: Fail on fixable CRITICAL/HIGH vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
@@ -128,6 +131,7 @@ jobs:
           version: ${{ env.TRIVY_VERSION }}
           skip-setup-trivy: true
           input: wireops-worker-image.tar
+          trivyignores: .trivyignore.yaml
           scanners: vuln
           ignore-unfixed: true
           severity: CRITICAL,HIGH
