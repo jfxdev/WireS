@@ -288,6 +288,22 @@ changes in a minor release.
 - Update the indirect OpenTelemetry OTLP HTTP trace exporter to v1.45.0
   (GHSA-8wmf-6v46-5gfg: older versions could include the exporter's endpoint
   configuration in an internal Info-level diagnostic log).
+- Build the server, worker, and MCP binaries with Go 1.27.5 and require it in
+  `go.mod`, and update the indirect `golang.org/x/net` to v0.64.0 (which pulls
+  `golang.org/x/crypto` to v0.60.0). This clears six standard-library
+  advisories reachable from wireops code: GO-2026-7038 (`encoding/json`
+  retained unused decode errors, allowing excessive memory use),
+  GO-2026-7049 (`net/http` pooled an HTTP/2 connection made through an HTTPS
+  proxy under the target's authority), GO-2026-7051 (excessive CPU in IDNA
+  processing in `net/http`, also present in `golang.org/x/net` before
+  v0.64.0), GO-2026-7052 (excessive CPU in `httputil.ReverseProxy` when
+  forwarding many trailers), GO-2026-7037 (excessive allocations in media
+  type parsing) and GO-2026-7039 (`mime/multipart` small field names could
+  pin large `Content-Disposition` headers in memory).
+- Update the frontend build's `vite` to 8.4.4, clearing GHSA-p4f5-76q4-ffq7
+  (critical: a network-exposed Vite dev server allowed remote code execution
+  in 8.3.0–8.3.6). Vite runs only at build and dev time and is not part of
+  the shipped SPA.
 
 ### Changed
 
