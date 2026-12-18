@@ -308,8 +308,9 @@ changes in a minor release.
   hands the image it already builds to a new `trivy-image` job, so nothing is
   built twice; a new `Security` workflow scans the repository itself
   (`go.mod`, `frontend/package-lock.json`, committed secrets and Dockerfile
-  misconfigurations). Results go to GitHub code scanning, and a job fails only
-  on a CRITICAL or HIGH finding that has a fix available.
+  misconfigurations). Results go to GitHub code scanning, and a job fails on
+  a CRITICAL or HIGH finding: a vulnerability only when a fix is available, a
+  secret or misconfiguration always.
 - Add `actions/dependency-review-action` to pull requests: a PR that adds or
   updates a dependency with a high or critical advisory fails.
 - Drop Snyk: the README badge is replaced by the `Security` workflow's.
