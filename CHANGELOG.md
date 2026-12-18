@@ -300,6 +300,10 @@ changes in a minor release.
   forwarding many trailers), GO-2026-7037 (excessive allocations in media
   type parsing) and GO-2026-7039 (`mime/multipart` small field names could
   pin large `Content-Disposition` headers in memory).
+- Update the frontend build's `vite` to 8.4.4, clearing GHSA-p4f5-76q4-ffq7
+  (critical: a network-exposed Vite dev server allowed remote code execution
+  in 8.3.0–8.3.6). Vite runs only at build and dev time and is not part of
+  the shipped SPA.
 
 ### Changed
 
