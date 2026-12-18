@@ -304,6 +304,19 @@ changes in a minor release.
   (critical: a network-exposed Vite dev server allowed remote code execution
   in 8.3.0–8.3.6). Vite runs only at build and dev time and is not part of
   the shipped SPA.
+- Scan the server, worker and MCP images with Trivy in CI. Each CI workflow
+  hands the image it already builds to a new `trivy-image` job, so nothing is
+  built twice; a new `Security` workflow scans the repository itself
+  (`go.mod`, `frontend/package-lock.json`, committed secrets and Dockerfile
+  misconfigurations). Results go to GitHub code scanning, and a job fails only
+  on a CRITICAL or HIGH finding that has a fix available.
+- Add `actions/dependency-review-action` to pull requests: a PR that adds or
+  updates a dependency with a high or critical advisory fails.
+- Drop Snyk: the README badge is replaced by the `Security` workflow's.
+- Run `apk upgrade` in the server, worker, and MCP runtime images. The
+  `alpine:3.24` base image still shipped busybox 1.37.0-r31 and OpenSSL
+  3.5.9-r0, behind fixes the 3.24 repository already carries (CVE-2026-124747,
+  CVE-2026-140044, CVE-2026-38754, CVE-2026-107494, CVE-2026-124709).
 
 ### Changed
 
